@@ -34,4 +34,4 @@ app.use((req, res) => {
 // Centralized error handler
 app.use(errorMiddleware);
 
-module.exports = app;
+export default app;
