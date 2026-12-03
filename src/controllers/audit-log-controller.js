@@ -4,9 +4,31 @@
  * Owner: Oniwon Faith (#10)
  */
 
-const notImplemented = (name) => async (_req, res) => {
-  res.status(501).json({ success: false, message: `Not implemented: ${name}` });
-};
+import * as auditLogService from '../services/audit-log-service.js';
 
 // GET /api/audit-logs (Admin)
-export const getAuditLogs = notImplemented('GET /api/audit-logs');
+export const getAuditLogs = async (req, res, next) => {
+  try {
+    const { userId, action, resource, resourceId, from, to, page, limit } = req.query;
+
+    const result = await auditLogService.listAuditLogs({
+      userId,
+      action,
+      resource,
+      resourceId,
+      from,
+      to,
+      page,
+      limit,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Audit logs retrieved successfully.',
+      data: result.logs,
+      pagination: result.pagination,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
