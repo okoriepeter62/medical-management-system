@@ -1,9 +1,6 @@
 import prisma from '../config/db.js';
 
-import {
-  hashPassword,
-  comparePassword,
-} from '../utils/password-util.js';
+import { hashPassword, comparePassword } from '../utils/password-util.js';
 
 import { generateAuthToken } from '../utils/token-util.js';
 
@@ -83,22 +80,30 @@ export const loginUser = async ({ email, password }) => {
     throw error;
   }
 
+  // Check whether the account is active
+  if (!user.isActive) {
+    const error = new Error(
+      'Your account is inactive. Please contact the administrator.',
+    );
+    error.statusCode = 403;
+    throw error;
+  }
+
+  // Check whether the user has completed password setup
+  if (!user.passwordHash) {
+    const error = new Error(
+      'Password setup is pending. Please complete your account setup first.',
+    );
+    error.statusCode = 403;
+    throw error;
+  }
+
   // Verify the submitted password
-  const isPasswordValid = await comparePassword(
-    password,
-    user.passwordHash,
-  );
+  const isPasswordValid = await comparePassword(password, user.passwordHash);
 
   if (!isPasswordValid) {
     const error = new Error('Invalid email or password.');
     error.statusCode = 401;
-    throw error;
-  }
-
-  // Check whether the account is active
-  if (!user.isActive) {
-    const error = new Error('Your account is inactive. Please contact the administrator.');
-    error.statusCode = 403;
     throw error;
   }
 
@@ -113,7 +118,6 @@ export const loginUser = async ({ email, password }) => {
     token,
   };
 };
-
 
 // Create a staff account (Admin only)
 export const createStaffAccount = async (staffData) => {
@@ -151,9 +155,7 @@ export const createStaffAccount = async (staffData) => {
             department,
             specialization,
             licenseNumber,
-            hiredAt: hiredAt
-              ? new Date(`${hiredAt}T00:00:00.000Z`)
-              : null,
+            hiredAt: hiredAt ? new Date(`${hiredAt}T00:00:00.000Z`) : null,
           },
         },
       },
@@ -222,6 +224,15 @@ export const changeUserPassword = async (
     throw error;
   }
 
+  // Check whether the user has completed password setup
+  if (!user.passwordHash) {
+    const error = new Error(
+      'Password setup is pending. Please complete your account setup first.',
+    );
+    error.statusCode = 403;
+    throw error;
+  }
+
   // Confirm that the current password is correct
   const isCurrentPasswordValid = await comparePassword(
     currentPassword,
@@ -235,10 +246,7 @@ export const changeUserPassword = async (
   }
 
   // Prevent users from reusing their current password
-  const isSamePassword = await comparePassword(
-    newPassword,
-    user.passwordHash,
-  );
+  const isSamePassword = await comparePassword(newPassword, user.passwordHash);
 
   if (isSamePassword) {
     const error = new Error(
