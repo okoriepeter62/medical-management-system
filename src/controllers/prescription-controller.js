@@ -1,15 +1,38 @@
-/**
- * Section 7A: Prescriptions
- * Base URL: /api/patients/:id/prescriptions
- * Owner: Okorie Peter Chinecherem (#7)
- */
+import * as prescriptionService from '../services/prescription-service.js';
 
-const notImplemented = (name) => async (_req, res) => {
-  res.status(501).json({ success: false, message: `Not implemented: ${name}` });
+// Create a prescription for a patient
+export const createPrescription = async (req, res, next) => {
+  try {
+    const prescription = await prescriptionService.createPrescription(
+      req.params.id,
+      req.body,
+      req.user,
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: 'Prescription created successfully.',
+      data: prescription,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
-// POST /api/patients/:id/prescriptions (Doctor)
-export const createPrescription = notImplemented('POST /api/patients/:id/prescriptions');
+// Retrieve a patient's prescriptions
+export const getPatientPrescriptions = async (req, res, next) => {
+  try {
+    const prescriptions = await prescriptionService.listPatientPrescriptions(
+      req.params.id,
+      req.user,
+    );
 
-// GET /api/patients/:id/prescriptions (Doctor, Nurse, Patient Owner)
-export const getPatientPrescriptions = notImplemented('GET /api/patients/:id/prescriptions');
+    return res.status(200).json({
+      success: true,
+      message: 'Prescriptions retrieved successfully.',
+      data: prescriptions,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
