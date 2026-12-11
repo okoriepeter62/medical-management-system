@@ -1,19 +1,58 @@
-/**
- * Section 7B: Laboratory Management
- * Base URLs: /api/patients/:id/labs, /api/labs/:labId
- * Owner: Okorie Peter Chinecherem (#7)
- * File storage: Cloudinary
- */
+import * as labService from '../services/lab-service.js';
 
-const notImplemented = (name) => async (_req, res) => {
-  res.status(501).json({ success: false, message: `Not implemented: ${name}` });
+// Request a laboratory investigation
+export const requestLab = async (req, res, next) => {
+  try {
+    const labRequest = await labService.requestLab(
+      req.params.id,
+      req.body,
+      req.user,
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: 'Laboratory investigation requested successfully.',
+      data: labRequest,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
-// POST /api/patients/:id/labs (Doctor)
-export const requestLab = notImplemented('POST /api/patients/:id/labs');
+// Retrieve a patient's laboratory requests and results
+export const getPatientLabs = async (req, res, next) => {
+  try {
+    const labRequests = await labService.listPatientLabs(
+      req.params.id,
+      req.user,
+    );
 
-// GET /api/patients/:id/labs (Doctor, Nurse, Patient Owner)
-export const getPatientLabs = notImplemented('GET /api/patients/:id/labs');
+    return res.status(200).json({
+      success: true,
+      message: 'Laboratory records retrieved successfully.',
+      data: labRequests,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
-// PATCH /api/labs/:labId (Nurse, Doctor, Lab Technician)
-export const updateLabResult = notImplemented('PATCH /api/labs/:labId');
+// Submit or update a laboratory result
+export const updateLabResult = async (req, res, next) => {
+  try {
+    const labResult = await labService.updateLabResult(
+      req.params.labId,
+      req.body,
+      req.user,
+      req.file,
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: 'Laboratory result submitted successfully.',
+      data: labResult,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
