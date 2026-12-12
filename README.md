@@ -1,138 +1,228 @@
-# Healthcare Management System (Medical Backend)
+﻿# Healthcare Management System API
 
-Standalone backend project for a digital healthcare platform that simplifies hospital operations and improves patient information management.
+A RESTful backend API for a digital healthcare platform. It provides patient and staff management, appointments, medical records, prescriptions, laboratory services, billing, payments, and other healthcare features.
 
-## Team
+## Features
 
-- **Oniwon Faith** — BAD/2026/TC-9/0031 — faithoniwon911@gmail.com — **2, 4, 6, 8, 10**
-- **Okorie Peter Chinecherem** — BAD/2026/TC-9/0119 — okoriepeter62@gmail.com — **1, 3, 5, 7, 9**
+- Authentication and role-based access control.
+- Patient and staff management.
+- Appointment scheduling.
+- Patient vitals and medical records.
+- Prescriptions and laboratory services.
+- AI-assisted clinical documentation.
+- Invoice generation and payment processing.
+- Audit logging.
 
-See [`TEAM_ASSIGNMENTS.md`](./TEAM_ASSIGNMENTS.md) for detailed ownership and file mapping.
+## Team Responsibilities
 
-## Project Overview
+| Developer | Sections |
+|---|---|
+| Oniwon Faith | 2, 4, 6, 8, 10 |
+| Okorie Peter Chinecherem | 1, 3, 5, 7, 9 |
 
-The system supports core healthcare workflows for administrators, doctors, nurses, and patients, including:
+See `TEAM_ASSIGNMENTS.md` for details.
 
-- Patient registration and management
-- Appointment scheduling and tracking
-- Triage and vital signs recording
-- Medical records and SOAP consultation notes
-- Prescriptions and laboratory requests/results
-- AI-assisted clinical documentation support
-- Billing, invoicing, and online payments
-- Audit logging for accountability
+## Technology Stack
 
-## Tech Stack
+- Node.js and Express.js
+- JavaScript (ES Modules)
+- PostgreSQL and Prisma ORM
+- Zod
+- JWT and bcryptjs
+- Cloudinary
+- Groq AI
+- Paystack
+- Resend (optional)
 
-- **Backend:** Node.js, Express.js
-- **Database:** PostgreSQL (primary database)
-- **ORM:** Prisma
-- **Authentication:** JWT (JSON Web Token)
-- **AI Integration:** Groq API
-- **Cloud Storage:** Cloudinary
-- **Payment Integration:** Paystack
-- **Email (Optional):** Resend
+## Project Setup
 
-> **Architecture decision:** This project uses **PostgreSQL + Prisma only**. Do not introduce a competing ORM/ODM or alternate database source of truth without a deliberate team decision.
+### Requirements
 
-## External Service Integrations
+- Node.js and npm
+- PostgreSQL
+- Git
 
-- **Cloudinary:** Secure storage and management of patient medical documents and laboratory files
-- **Groq API:** AI-assisted medical history summarization, SOAP note formatting, and simplifying medical instructions
-- **Paystack:** Online payment initialization, webhook confirmation, and transaction verification
-- **Resend (Optional):** Appointment notifications and payment receipts
+### Installation
 
-## Getting Started
+Clone the repository:
 
-### Prerequisites
-
-- Node.js (LTS recommended)
-- npm
-- PostgreSQL database
-
-### Setup
-
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Create your local environment file:
-   ```bash
-   copy .env.example .env
-   ```
-   (On macOS/Linux use `cp .env.example .env`)
-3. Update `.env` with your local credentials:
-   - `DATABASE_URL` (PostgreSQL connection string)
-   - `JWT_SECRET` and auth settings
-   - Cloudinary, Groq, Paystack, and optional Resend keys
-4. Generate Prisma client and run migrations (after defining schema/models):
-   ```bash
-   npx prisma generate
-   npx prisma migrate dev
-   ```
-5. Start the development server:
-   ```bash
-   npm run dev
-   ```
-   Or run in production mode:
-   ```bash
-   npm start
-   ```
-
-The API will be available at `http://localhost:<PORT>` (default `5000`).
-Health check: `GET /health`
-
-## Project Structure
-
-```text
-.
-├─ prisma/
-│  └─ schema.prisma            # Prisma schema (PostgreSQL)
-├─ src/
-│  ├─ app.js                   # Express app setup and middleware
-│  ├─ config/                  # DB and third-party service configuration
-│  ├─ controllers/             # Request handlers (business logic stubs/TODOs)
-│  ├─ integrations/            # External service wrappers (Groq, Paystack, storage, email)
-│  ├─ middlewares/             # Auth, roles, audit, error handling
-│  ├─ routes/                  # Route definitions and API mounting
-│  └─ utils/                   # Shared helpers (JWT, responses, async wrapper, etc.)
-├─ server.js                   # Server entry point
-├─ .env.example                # Environment variable template
-├─ TEAM_ASSIGNMENTS.md         # Team member ownership by section
-└─ README.md
+```bash
+git clone https://github.com/okoriepeter62/medical-management-system.git
+cd medical-management-system
 ```
 
-## API Endpoint Specification (Scaffolded)
+Install dependencies:
 
-Base path: `/api`
+```bash
+npm install
+```
 
-| # | Section | Base URL | Owner |
-| --- | --- | --- | --- |
-| 1 | Authentication & Authorization | `/api/auth` | Peter (Odd) |
-| 2 | Staff Management | `/api/staff` | Faith (Even) |
-| 3 | Patient Management | `/api/patients` | Peter (Odd) |
-| 4 | Appointment Management | `/api/appointments` | Faith (Even) |
-| 5 | Triage & Vital Signs Management | `/api/patients/:id/vitals`, `/api/vitals/:vitalId` | Peter (Odd) |
-| 6 | Medical Records & Consultations | `/api/patients/:id/records`, `/api/records/:recordId` | Faith (Even) |
-| 7 | Prescriptions & Laboratory Management | `/api/patients/:id/prescriptions`, `/api/patients/:id/labs`, `/api/labs/:labId` | Peter (Odd) |
-| 8 | AI Clinical Assistant | `/api/ai` | Faith (Even) |
-| 9 | Billing & Payment Management | `/api/billing/invoices`, `/api/payments` | Peter (Odd) |
-| 10 | Audit Logs & System Accountability | `/api/audit-logs` | Faith (Even) |
+Create your environment file:
 
-> Route and controller files are scaffolded with placeholder handlers (`501 Not Implemented`) so each teammate can implement their assigned logic.
+```powershell
+Copy-Item .env.example .env
+```
 
-## Important Notes
+Update `.env` with your database credentials and required API keys.
 
-- **Patient workflow statuses:** Waiting, In Triage, With Doctor, Admitted, Discharged
-- **SOAP documentation:** Subjective, Objective, Assessment, Plan
-- **AI safeguards:** AI-generated clinical information must be reviewed and approved by qualified medical personnel before being added to official patient records. Do not send patient-identifiable information to external AI services without appropriate privacy safeguards.
-- **Payments:** Webhook endpoints should validate gateway signatures and typically should not rely on user JWT auth.
+### Environment Variables
 
-## Scripts
+Configure the following variables in `.env`:
 
-- `npm run dev` — start with nodemon
-- `npm start` — start server
-- `npm run prisma:generate` — generate Prisma client
-- `npm run prisma:migrate` — run development migrations
-- `npm run prisma:studio` — open Prisma Studio
-- `npm run format` — format with Prettier
+- `PORT`
+- `NODE_ENV`
+- `DATABASE_URL`
+- `JWT_SECRET`
+- `JWT_EXPIRES_IN`
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+- `GROQ_API_KEY`
+- `GROQ_MODEL`
+- `PAYSTACK_SECRET_KEY`
+- `PAYSTACK_BASE_URL`
+- `RESEND_API_KEY` (optional)
+- `EMAIL_FROM` (optional)
+
+Never commit your `.env` file or expose secret keys.
+
+## Database Setup
+
+Create a PostgreSQL database named:
+
+```text
+medical_management_db
+```
+
+Generate the Prisma client:
+
+```bash
+npm run prisma:generate
+```
+
+Run database migrations:
+
+```bash
+npm run prisma:migrate
+```
+
+Open Prisma Studio:
+
+```bash
+npm run prisma:studio
+```
+
+## Running the Server
+
+Development:
+
+```bash
+npm run dev
+```
+
+Production:
+
+```bash
+npm start
+```
+
+The API runs at:
+
+```text
+http://localhost:5000
+```
+
+Health check:
+
+```text
+GET /health
+```
+
+## API Modules
+
+All API routes are prefixed with `/api`.
+
+| Module | Base Route |
+|---|---|
+| Authentication | `/api/auth` |
+| Staff | `/api/staff` |
+| Patients | `/api/patients` |
+| Appointments | `/api/appointments` |
+| Vitals | `/api/vitals` |
+| Medical Records | `/api/records` |
+| Prescriptions | `/api/patients/:id/prescriptions` |
+| Laboratory | `/api/labs` |
+| AI Assistant | `/api/ai` |
+| Billing | `/api/billing/invoices` |
+| Payments | `/api/payments` |
+| Audit Logs | `/api/audit-logs` |
+
+Refer to the route files for available endpoints, HTTP methods, and access permissions.
+
+## Authentication
+
+Protected endpoints use JWT authentication.
+
+Include the access token in the request header:
+
+```text
+Authorization: Bearer YOUR_TOKEN
+```
+
+Available roles include:
+
+- ADMIN
+- DOCTOR
+- NURSE
+- PATIENT
+- LAB_TECHNICIAN
+
+## Billing and Payments
+
+The billing module supports invoice creation and retrieval.
+
+The payment module integrates with Paystack for:
+
+- Payment initialization.
+- Payment verification.
+- Payment webhook processing.
+
+Use Paystack test credentials during development.
+
+## Security Notes
+
+- Keep credentials and API keys in `.env`.
+- Do not commit sensitive information.
+- Validate incoming requests.
+- Protect patient medical information.
+- Verify payments on the server.
+- Review authentication and authorization on every protected route.
+- AI-generated clinical content must be reviewed by qualified healthcare personnel.
+
+**Important:** Review the AI routes' authentication and authorization configuration before exposing them publicly.
+
+## Available Commands
+
+| Command | Description |
+|---|---|
+| `npm install` | Install dependencies |
+| `npm run dev` | Start development server |
+| `npm start` | Start production server |
+| `npm run prisma:generate` | Generate Prisma client |
+| `npm run prisma:migrate` | Run database migrations |
+| `npm run prisma:studio` | Open Prisma Studio |
+| `npm run format` | Format project files |
+
+## Testing
+
+Run syntax checks on individual JavaScript files when needed:
+
+```bash
+node --check src/services/payment-service.js
+```
+
+Syntax checks do not replace integration and security testing.
+
+## License
+
+This project is licensed under the ISC License.
