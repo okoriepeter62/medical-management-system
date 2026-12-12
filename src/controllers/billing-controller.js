@@ -1,15 +1,31 @@
-/**
- * Section 9A: Billing & Invoices
- * Base URL: /api/billing/invoices
- * Owner: Okorie Peter Chinecherem (#9)
- */
+import * as billingService from '../services/billing-service.js';
 
-const notImplemented = (name) => async (_req, res) => {
-  res.status(501).json({ success: false, message: `Not implemented: ${name}` });
+// Create an itemized invoice
+export const createInvoice = async (req, res, next) => {
+  try {
+    const invoice = await billingService.createInvoice(req.body, req.user);
+
+    return res.status(201).json({
+      success: true,
+      message: 'Invoice created successfully.',
+      data: invoice,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
-// POST /api/billing/invoices (Nurse, Admin)
-export const createInvoice = notImplemented('POST /api/billing/invoices');
+// Retrieve invoices
+export const getInvoices = async (req, res, next) => {
+  try {
+    const invoices = await billingService.listInvoices(req.user);
 
-// GET /api/billing/invoices (Admin, Patient - patients can view their own)
-export const getInvoices = notImplemented('GET /api/billing/invoices');
+    return res.status(200).json({
+      success: true,
+      message: 'Invoices retrieved successfully.',
+      data: invoices,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

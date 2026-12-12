@@ -5,15 +5,61 @@
  * Integration: Paystack
  */
 
-const notImplemented = (name) => async (_req, res) => {
-  res.status(501).json({ success: false, message: `Not implemented: ${name}` });
+import * as paymentService from '../services/payment-service.js';
+
+// Initialize payment for a patient invoice.
+export const initializePayment = async (req, res, next) => {
+  try {
+    const result = await paymentService.initializePayment(
+      req.body.invoiceId,
+      req.user,
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: 'Payment initialized successfully.',
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
-// POST /api/payments/initialize (Patient)
-export const initializePayment = notImplemented('POST /api/payments/initialize');
+// Receive payment confirmation from Paystack.
+export const paymentWebhook = async (req, res, next) => {
+  try {
+    const result = await paymentService.processPaymentWebhook(
+      req.headers['x-paystack-signature'],
+      req.rawBody,
+      req.body,
+    );
 
-// POST /api/payments/webhook (Payment Gateway)
-export const paymentWebhook = notImplemented('POST /api/payments/webhook');
+    return res.status(200).json({
+      success: true,
+      message: 'Webhook received successfully.',
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
-// GET /api/payments/verify/:reference (Patient, Admin)
-export const verifyPayment = notImplemented('GET /api/payments/verify/:reference');
+// Verify a payment reference.
+export const verifyPayment = async (req, res, next) => {
+  try {
+    const result = await paymentService.verifyAndRecordPayment(
+      req.params.reference,
+      req.user,
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: result.verified
+        ? 'Payment verified successfully.'
+        : 'Payment has not been confirmed.',
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
